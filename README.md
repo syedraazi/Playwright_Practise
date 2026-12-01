@@ -16,38 +16,124 @@ A collection of Playwright browser automation examples using TypeScript.
 - [Node.js](https://nodejs.org/) 18 or later
 - npm
 
-## Installation
+## Commands
+
+### Install Node.js
+
+Node.js is required to run npm and Playwright.
+
+```powershell
+node --version
+```
+
+npm (Node Package Manager) is used to download predefined frameworks and libraries.
+
+```powershell
+npm --version
+```
+
+Install the latest project dependencies:
 
 ```powershell
 npm install
+```
+
+### Install TypeScript
+
+```powershell
+npm install -g typescript
+```
+
+### Install Playwright
+
+```powershell
+npm init playwright@latest
 npx playwright install
 ```
 
-## Running the Test Examples
+Check the installed Playwright version:
 
-Run all test files:
+```powershell
+npx playwright --version
+```
+
+### Run tests
+
+Run all tests in headless mode:
 
 ```powershell
 npx playwright test
 ```
 
-Run a specific Playwright test:
-
-```powershell
-npx playwright test tests/01_example.spec.ts
-npx playwright test tests/04_tta_verify.spec.ts
-```
-
-Run tests with a visible browser:
+Run all tests with browsers opened:
 
 ```powershell
 npx playwright test --headed
 ```
 
+Run one specific test file:
+
+```powershell
+npx playwright test <filename> --headed
+```
+
+For example:
+
+```powershell
+npx playwright test tests/01_example.spec.ts --headed
+npx playwright test tests/04_tta_verify.spec.ts --headed
+```
+
+Run a test file in only one browser:
+
+```powershell
+npx playwright test <filename> --project=chromium
+```
+
+Run multiple test files:
+
+```powershell
+npx playwright test <filename> <filename>
+```
+
+For example:
+
+```powershell
+npx playwright test tests/01_example.spec.ts tests/04_tta_verify.spec.ts
+```
+
+Run tests by test title:
+
+```powershell
+npx playwright test -g "Test title"
+```
+
+This runs tests whose title matches the provided title or text.
+
+### View reports and run interactively
+
 Open the HTML report:
 
 ```powershell
 npx playwright show-report
+```
+
+Open the Playwright UI window:
+
+```powershell
+npx playwright test --ui
+```
+
+Run a test file in debug mode:
+
+```powershell
+npx playwright test <filename> --debug
+```
+
+### Run a TypeScript file in the terminal
+
+```powershell
+tsc <file name>.ts --ignoreConfig
 ```
 
 ## Examples
