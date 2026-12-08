@@ -1,53 +1,46 @@
 # Playwright Practice
 
-A collection of Playwright browser automation examples using TypeScript.
+A collection of TypeScript examples for learning Playwright test setup, browser automation, test annotations, code generation, browser contexts, locators, and navigation.
 
-## Index
+## Practice Topics
 
-| Example | File | Demonstrates |
+| Topic | File | Simple Explanation |
 | --- | --- | --- |
-| Playwright test title check | [tests/01_example.spec.ts](./tests/01_example.spec.ts) | Basic `@playwright/test` setup, navigation, and page title assertion |
-| Multiple browser contexts | [tests/02_multiple_context.ts](./tests/02_multiple_context.ts) | Using separate user contexts and opening pages in Chromium |
-| Standalone browser script | [tests/03_old_playwright.ts](./tests/03_old_playwright.ts) | Launching Chromium, creating a context and page, reading the title, and cleanup |
-| The Testing Academy title check | [tests/04_tta_verify.spec.ts](./tests/04_tta_verify.spec.ts) | Navigating to an external site and verifying its title |
+| Basic Playwright test | [01_example.spec.ts](./01_tests/01_example.spec.ts) | This example opens the Playwright website and checks whether the page title contains "Playwright". It demonstrates the basic `test` and `expect` APIs. |
+| Multiple browser contexts | [02_multiple_context.ts](./01_tests/02_multiple_context.ts) | This standalone script creates separate admin and viewer browser contexts. Each context has its own cookies and session, so the two sessions remain independent. |
+| Standalone browser lifecycle | [03_old_playwright.ts](./01_tests/03_old_playwright.ts) | This script launches Chromium, creates a context and page, opens a website, and reads the page title. It closes the page, context, and browser in reverse order for clean resource cleanup. |
+| External title verification | [04_tta_verify.spec.ts](./01_tests/04_tta_verify.spec.ts) | This test navigates to The Testing Academy website and verifies the document title. It shows how to use `page.goto()` together with a Playwright title assertion. |
+| Test annotations | [06_TTA_Annotations.spec.ts](./02_Test_Annotations/06_TTA_Annotations.spec.ts) | This file demonstrates `skip`, `only`, `fail`, `fixme`, and `slow` annotations. These annotations control test execution, report known failures, and mark tests that need attention. |
+| Test groups with `describe` | [07_TTA_Describe.spec.ts](./02_Test_Annotations/07_TTA_Describe.spec.ts) | This example groups related login and checkout scenarios under `test.describe()`. Grouping makes the test report easier to read and keeps related tests organized. |
+| Playwright Codegen example | [05_TTA_Cart_Codegen.spec.ts](./03_Playwright_Codegen/05_TTA_Cart_Codegen.spec.ts) | This test is based on interactions recorded with Playwright Codegen. It opens the TTACart login page, enters credentials, and verifies an error message after a failed login. |
+| Browser, Context, and Page | [08_BCP_Example.spec.ts](./04_BCP_Browser_BrowserContext_Page/08_BCP_Example.spec.ts) | This standalone example explains the Playwright hierarchy: Browser contains contexts, and each context contains pages. It launches Chromium, creates a context and page, and closes everything during cleanup. |
+| Viewport and device contexts | [09_TC_TTA_Cart_FullHD_iPhone.spec.ts](./04_BCP_Browser_BrowserContext_Page/09_TC_TTA_Cart_FullHD_iPhone.spec.ts) | These tests open VWO with a Full HD desktop configuration and an iPhone-style mobile context. They demonstrate custom viewports, locale, timezone, geolocation, user agent, touch, and device scale settings. |
+| Navigation and page options | [10_TC_Navigation.spec.ts](./05_Locator_Commands/10_TC_Navigation.spec.ts) | This test navigates to a page with a custom timeout, load wait state, and referrer header. It demonstrates how to configure navigation behavior when opening a URL. |
+| TTACart heading exercise | [01_TTACart_Heading.spec.ts](./Exercise/01_TTACart_Heading.spec.ts) | This practice test logs in to TTACart with the supplied credentials. It verifies that the primary header displays the expected "TTACart" text. |
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) 18 or later
+- Node.js 18 or later
 - npm
+- A supported Playwright browser
 
-## Commands
+## Installation
 
-### Install Node.js
-
-Node.js is required to run npm and Playwright.
-
-```powershell
-node --version
-```
-
-npm (Node Package Manager) is used to download predefined frameworks and libraries.
-
-```powershell
-npm --version
-```
-
-Install the latest project dependencies:
+Install project dependencies:
 
 ```powershell
 npm install
 ```
 
-### Install TypeScript
+Install TypeScript if it is not already available:
 
 ```powershell
 npm install -g typescript
 ```
 
-### Install Playwright
+Install the Playwright browsers:
 
 ```powershell
-npm init playwright@latest
 npx playwright install
 ```
 
@@ -57,60 +50,53 @@ Check the installed Playwright version:
 npx playwright --version
 ```
 
-### Run tests
+## Run Tests
 
-Run all tests in headless mode:
+Run all tests:
 
 ```powershell
 npx playwright test
 ```
 
-Run all tests with browsers opened:
+Run all tests with the browser visible:
 
 ```powershell
 npx playwright test --headed
 ```
 
-Run one specific test file:
+Run one test file:
 
 ```powershell
-npx playwright test <filename> --headed
+npx playwright test 01_tests/01_example.spec.ts --headed
 ```
 
-For example:
+Run tests in a specific topic folder:
 
 ```powershell
-npx playwright test tests/01_example.spec.ts --headed
-npx playwright test tests/04_tta_verify.spec.ts --headed
+npx playwright test 02_Test_Annotations
+npx playwright test 04_BCP_Browser_BrowserContext_Page
 ```
 
-Run a test file in only one browser:
+Run tests in Chromium only:
 
 ```powershell
-npx playwright test <filename> --project=chromium
+npx playwright test --project=chromium
 ```
 
-Run multiple test files:
+Run tests matching a title:
 
 ```powershell
-npx playwright test <filename> <filename>
+npx playwright test -g "Verify"
 ```
 
-For example:
+Run a standalone TypeScript script:
 
 ```powershell
-npx playwright test tests/01_example.spec.ts tests/04_tta_verify.spec.ts
+tsc 01_tests/03_old_playwright.ts --ignoreConfig
+node 01_tests/03_old_playwright.js
 ```
 
-Run tests by test title:
-
-```powershell
-npx playwright test -g "Test title"
-```
-
-This runs tests whose title matches the provided title or text.
-
-### View reports and run interactively
+## Reports and Debugging
 
 Open the HTML report:
 
@@ -118,131 +104,51 @@ Open the HTML report:
 npx playwright show-report
 ```
 
-Open the Playwright UI window:
+Open the interactive Playwright UI:
 
 ```powershell
 npx playwright test --ui
 ```
 
-Run a test file in debug mode:
+Debug a test file:
 
 ```powershell
-npx playwright test <filename> --debug
+npx playwright test 05_Locator_Commands/10_TC_Navigation.spec.ts --debug
 ```
-
-### Run a TypeScript file in the terminal
-
-```powershell
-tsc <file name>.ts --ignoreConfig
-```
-
-## Examples
-
-### 1. Basic title verification
-
-Uses Playwright Test fixtures to open a page and verify its title.
-
-```typescript
-import { test, expect } from '@playwright/test';
-
-test('has title', async ({ page }) => {
-  await page.goto('https://playwright.dev/');
-  await expect(page).toHaveTitle(/Playwright/);
-});
-```
-
-Source: [tests/01_example.spec.ts](./tests/01_example.spec.ts)
-
-### 2. Multiple browser contexts
-
-Creates independent contexts for an admin and a viewer, each with its own page.
-
-```typescript
-import { chromium } from "playwright";
-
-async function multiUserTest() {
-  const browser = await chromium.launch({ headless: false });
-
-  const adminContext = await browser.newContext();
-  const adminPage = await adminContext.newPage();
-  await adminPage.goto("https://app.vwo.com/login");
-
-  const viewerContext = await browser.newContext();
-  const viewerPage = await viewerContext.newPage();
-  await viewerPage.goto("https://app.vwo.com/login");
-
-  await adminContext.close();
-  await viewerContext.close();
-  await browser.close();
-}
-
-multiUserTest();
-```
-
-Source: [tests/02_multiple_context.ts](./tests/02_multiple_context.ts)
-
-### 3. Standalone browser automation
-
-Demonstrates a complete browser lifecycle: launch, context, page, navigation, title retrieval, and cleanup.
-
-```typescript
-import { chromium, Browser, BrowserContext, Page } from "playwright";
-
-async function run() {
-  const browser: Browser = await chromium.launch({ headless: false });
-  const context: BrowserContext = await browser.newContext();
-  const page: Page = await context.newPage();
-
-  await page.goto("https://example.com");
-  console.log("Title:", await page.title());
-
-  await page.close();
-  await context.close();
-  await browser.close();
-}
-
-run();
-```
-
-Source: [tests/03_old_playwright.ts](./tests/03_old_playwright.ts)
-
-### 4. External site title verification
-
-Uses a Playwright test to navigate to The Testing Academy and verify the document title.
-
-```typescript
-import { test, expect } from '@playwright/test';
-
-test('Verify the TheTestingAcademy works', async ({ page }) => {
-  await page.goto("https://sdet.live");
-  await expect(page).toHaveTitle("Learn Software Testing &amp; Test Automation");
-});
-```
-
-Source: [tests/04_tta_verify.spec.ts](./tests/04_tta_verify.spec.ts)
 
 ## Project Structure
 
 ```text
 .
-|-- package.json
-|-- playwright.config.ts
-|-- README.md
-`-- tests/
-    |-- 01_example.spec.ts
-    |-- 02_multiple_context.ts
-    |-- 03_old_playwright.ts
-    `-- 04_tta_verify.spec.ts
+├── 01_tests/
+│   ├── 01_example.spec.ts
+│   ├── 02_multiple_context.ts
+│   ├── 03_old_playwright.ts
+│   └── 04_tta_verify.spec.ts
+├── 02_Test_Annotations/
+│   ├── 06_TTA_Annotations.spec.ts
+│   └── 07_TTA_Describe.spec.ts
+├── 03_Playwright_Codegen/
+│   └── 05_TTA_Cart_Codegen.spec.ts
+├── 04_BCP_Browser_BrowserContext_Page/
+│   ├── 08_BCP_Example.spec.ts
+│   └── 09_TC_TTA_Cart_FullHD_iPhone.spec.ts
+├── 05_Locator_Commands/
+│   └── 10_TC_Navigation.spec.ts
+├── Exercise/
+│   └── 01_TTACart_Heading.spec.ts
+├── playwright.config.ts
+├── package.json
+└── README.md
 ```
 
 ## Configuration
 
-The shared configuration is in [playwright.config.ts](./playwright.config.ts).
+[playwright.config.ts](./playwright.config.ts) defines the shared Playwright settings.
 
-- Test directory: `./tests`
-- Browser: Chromium desktop
-- HTML reporter: enabled
-- Fully parallel: enabled
-- Trace: collected on the first retry
-
-For additional browsers or device profiles, uncomment the relevant project entries in the configuration file.
+- Default browser project: Chromium
+- Reporter: HTML
+- Fully parallel test execution: enabled
+- Retry count: two retries on CI and none locally
+- Worker count: one on CI and automatic locally
+- Trace collection: when retrying the first failed attempt
