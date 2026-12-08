@@ -7,7 +7,7 @@ test('Wingify Error Message using Locators', async({page})=>{
     let email =page.locator("#free-trial-step1-email");  // using CSS selector
     await email.fill("abc");
     
-    page.locator("#free-trial-step1-gdpr-consent-checkboxcu-marketing-consent-checkbox").click();
+    await page.locator("#free-trial-step1-gdpr-consent-checkboxcu-marketing-consent-checkbox").click();
     await page.waitForTimeout(1000);
 
     await page.locator("#free-trial-step1-gdpr-consent-checkboxcu-gdpr-consent-checkbox").click();
