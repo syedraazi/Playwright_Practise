@@ -11,5 +11,5 @@ test('Verify Student Login Page', async({page})=>{
     const loginButton= page.locator("//button[@class='login-btn']");
     await loginButton.click();
 
-}); 
+});
 

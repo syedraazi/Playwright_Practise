@@ -20,89 +20,125 @@ A collection of TypeScript examples for learning Playwright test setup, browser 
 
 ## Prerequisites
 
-- Node.js 18 or later
-- npm
-- A supported Playwright browser
+- Node.js 18 or later and npm
+- A supported Playwright browser (this project is configured for Chromium)
+- Java and a correctly configured `JAVA_HOME` only if you want to use Allure
 
-## Installation
+## Setup (first time)
 
-Install project dependencies:
+1. Open PowerShell in the project folder (the folder containing `package.json`).
+2. Install the project dependencies:
+
+   ```powershell
+   npm install
+   ```
+
+3. Install the Chromium browser used by this project:
+
+   ```powershell
+   npx playwright install chromium
+   ```
+
+4. Confirm Playwright is installed:
+
+   ```powershell
+   npx playwright --version
+   ```
+
+### Java setup for Allure (once per machine)
+
+The custom reporter does not need Java. Allure needs a Java JDK and a valid `JAVA_HOME`.
+In PowerShell, check Java with:
 
 ```powershell
-npm install
+java -version
 ```
 
-Install TypeScript if it is not already available:
+If `JAVA_HOME` is missing or points to a folder that does not exist, set it for the
+current PowerShell window. Replace the example path with the folder where your JDK is
+installed. `JAVA_HOME` should point to the JDK folder itself, not its `bin` folder.
 
 ```powershell
-npm install -g typescript
+$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-<your-version>"
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+java -version
 ```
 
-Install the Playwright browsers:
+## Run tests
 
-```powershell
-npx playwright install
-```
+Choose which reporter to use for each run. The commands below run all tests; add a
+test file or Playwright option after `--` to narrow the run.
 
-Check the installed Playwright version:
-
-```powershell
-npx playwright --version
-```
-
-## Run Tests
+### Option 1: Custom HTML report
 
 Run all tests:
 
 ```powershell
-npx playwright test
+npm run test:custom
 ```
 
-Run all tests with the browser visible:
+Run one test file in Chromium:
 
 ```powershell
-npx playwright test --headed
+npm run test:custom -- Exercise/04_Student_Login.spec.ts --project=chromium
 ```
 
-Run one test file:
+After a successful run, open the report history page. It links to each generated
+timestamped report:
 
 ```powershell
-npx playwright test 01_tests/01_example.spec.ts --headed
+Invoke-Item .\tta-report\history.html
 ```
 
-Run tests in a specific topic folder:
+Custom reports are saved in `tta-report\`.
+
+### Option 2: Allure report
+
+Run all tests with Allure:
 
 ```powershell
-npx playwright test 02_Test_Annotations
-npx playwright test 04_BCP_Browser_BrowserContext_Page
+npm run test:allure
 ```
 
-Run tests in Chromium only:
+Run one test file in Chromium with Allure:
 
 ```powershell
-npx playwright test --project=chromium
+npm run test:allure -- Exercise/04_Student_Login.spec.ts --project=chromium
 ```
 
-Run tests matching a title:
+Playwright writes Allure result data into `allure-results\`. To build and open the
+interactive Allure report, run:
 
 ```powershell
-npx playwright test -g "Verify"
+npx allure serve allure-results
 ```
 
-Run a standalone TypeScript script:
+The Allure command starts a local report server and opens the report in your browser.
+If you prefer to generate a report folder instead, run:
 
 ```powershell
-tsc 01_tests/03_old_playwright.ts --ignoreConfig
-node 01_tests/03_old_playwright.js
+npm run allure:generate
+npm run allure:open
 ```
 
-## Reports and Debugging
+### Useful Playwright options
 
-Open the HTML report:
+Pass options after `--`. For example, run with a visible browser:
 
 ```powershell
-npx playwright show-report
+npm run test:custom -- --headed
 ```
+
+Run tests in a topic folder or match a test title:
+
+```powershell
+npm run test:custom -- 02_Test_Annotations
+npm run test:custom -- -g "Verify"
+```
+
+The same options work with `test:allure` when you want Allure output.
+
+## Reports and debugging
 
 Open the interactive Playwright UI:
 
@@ -114,6 +150,13 @@ Debug a test file:
 
 ```powershell
 npx playwright test 05_Locator_Commands/10_TC_Navigation.spec.ts --debug
+```
+
+Run a standalone TypeScript script (requires the TypeScript compiler):
+
+```powershell
+tsc 01_tests/03_old_playwright.ts --ignoreConfig
+node 01_tests/03_old_playwright.js
 ```
 
 ## Project Structure
@@ -137,6 +180,8 @@ npx playwright test 05_Locator_Commands/10_TC_Navigation.spec.ts --debug
 │   └── 10_TC_Navigation.spec.ts
 ├── Exercise/
 │   └── 01_TTACart_Heading.spec.ts
+├── utils/
+│   └── CustomReporter.ts
 ├── playwright.config.ts
 ├── package.json
 └── README.md
@@ -147,7 +192,7 @@ npx playwright test 05_Locator_Commands/10_TC_Navigation.spec.ts --debug
 [playwright.config.ts](./playwright.config.ts) defines the shared Playwright settings.
 
 - Default browser project: Chromium
-- Reporter: HTML
+- Default reporter: Custom HTML (`utils/CustomReporter.ts`); choose Allure for a run with `npm run test:allure`
 - Fully parallel test execution: enabled
 - Retry count: two retries on CI and none locally
 - Worker count: one on CI and automatic locally
