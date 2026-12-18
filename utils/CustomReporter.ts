@@ -15,6 +15,8 @@ import {
     TestResult,
     TestStep,
 } from '@playwright/test/reporter';
+import { execFileSync } from 'child_process';
+import ffmpegPath from 'ffmpeg-static';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -103,6 +105,7 @@ class CustomTTAReporter implements Reporter {
     private testStartTimeMap: Map<string, number> = new Map();
     private testStepCounterMap: Map<string, number> = new Map();
     private testCounter: number = 0;
+    private testArtifactIndexMap: Map<string, number> = new Map();
     private runningTests: Map<string, TestData> = new Map();
     private completedTestIds: Set<string> = new Set();
     // AI-generated test data captured from `ai-data` attachments (for the AI Data tab).
@@ -149,8 +152,9 @@ class CustomTTAReporter implements Reporter {
         this.testStartTimeMap.set(test.id, Date.now());
         this.testStepCounterMap.set(test.id, 0);
         this.testCounter++;
+        this.testArtifactIndexMap.set(test.id, this.testCounter);
 
-        const testFile = test.location.file.split('/').pop() || '';
+        const testFile = path.relative(process.cwd(), test.location.file) || path.basename(test.location.file);
         console.log(`\n▶️  STARTING: ${test.title}`);
         console.log(`   📁 File: ${testFile}`);
         console.log(`   📍 Suite: ${test.parent.title}`);
@@ -230,6 +234,7 @@ class CustomTTAReporter implements Reporter {
     }
 
     onTestEnd(test: TestCase, result: TestResult): void {
+        const artifactIndex = this.getTestArtifactIndex(test);
         this.suiteStats.total++;
 
         let status: 'passed' | 'failed' | 'skipped' | 'timedOut';
@@ -268,7 +273,7 @@ class CustomTTAReporter implements Reporter {
 
         for (const attachment of result.attachments) {
             if (attachment.contentType === 'image/png') {
-                const screenshotName = `screenshot_${this.testCounter}_${screenshots.length + 1}.png`;
+                const screenshotName = `screenshot_${artifactIndex}_${screenshots.length + 1}.png`;
                 const destPath = path.join('tta-report', 'screenshots', screenshotName);
                 const destDir = path.dirname(destPath);
                 if (!fs.existsSync(destDir)) {
@@ -290,22 +295,40 @@ class CustomTTAReporter implements Reporter {
             }
 
             if (attachment.contentType === 'video/webm' && attachment.path) {
-                const videoName = `video_${this.testCounter}.webm`;
+                const videoName = `video_${artifactIndex}.mp4`;
                 const destPath = path.join('tta-report', 'videos', videoName);
                 const destDir = path.dirname(destPath);
                 if (!fs.existsSync(destDir)) {
                     fs.mkdirSync(destDir, { recursive: true });
                 }
                 try {
-                    fs.copyFileSync(attachment.path, destPath);
+                    if (!ffmpegPath) {
+                        throw new Error('The ffmpeg-static binary is not available for this platform.');
+                    }
+                    execFileSync(ffmpegPath, [
+                        '-hide_banner',
+                        '-loglevel', 'error',
+                        '-y',
+                        '-i', attachment.path,
+                        '-map', '0:v:0',
+                        '-an',
+                        '-c:v', 'libx264',
+                        '-preset', 'ultrafast',
+                        '-pix_fmt', 'yuv420p',
+                        '-b:v', '1M',
+                        '-movflags', '+faststart',
+                        '-f', 'mp4',
+                        destPath,
+                    ], { stdio: 'pipe' });
                     videoPath = `videos/${videoName}`;
-                } catch {
-                    console.warn(`Failed to copy video: ${attachment.path}`);
+                } catch (error) {
+                    const message = error instanceof Error ? error.message : String(error);
+                    console.warn(`Failed to convert video to browser-compatible H.264 MP4: ${message}`);
                 }
             }
 
             if (attachment.name === 'trace' && attachment.path) {
-                const traceName = `trace_${this.testCounter}.zip`;
+                const traceName = `trace_${artifactIndex}.zip`;
                 const destPath = path.join('tta-report', 'traces', traceName);
                 const destDir = path.dirname(destPath);
                 if (!fs.existsSync(destDir)) {
@@ -390,7 +413,7 @@ class CustomTTAReporter implements Reporter {
             fullTitle: [...describePath, test.title].join(' › '),
             file: test.location.file,
             describePath: describePath,
-            location: `${test.location.file.split('/').pop()}:${test.location.line}`,
+            location: `${path.relative(process.cwd(), test.location.file) || path.basename(test.location.file)}:${test.location.line}`,
             duration: result.duration,
             status: status,
             retry: result.retry,
@@ -496,6 +519,15 @@ class CustomTTAReporter implements Reporter {
             second: '2-digit',
             hour12: false,
         });
+    }
+
+    private getTestArtifactIndex(test: TestCase): number {
+        let artifactIndex = this.testArtifactIndexMap.get(test.id);
+        if (artifactIndex === undefined) {
+            artifactIndex = ++this.testCounter;
+            this.testArtifactIndexMap.set(test.id, artifactIndex);
+        }
+        return artifactIndex;
     }
 
     private formatDuration(ms: number): string {
